@@ -1,0 +1,22 @@
+# 클러스터 안에서 Service(user-app)로 계속 쓰기/읽기 요청을 보낸다
+# port-forward 는 pod 하나에 고정되어 배포 중 트래픽 분산을 볼 수 없어서 이렇게 한다
+#   kubectl -n db-lab logs -f load
+apiVersion: v1
+kind: Pod
+metadata:
+  name: load
+  namespace: db-lab
+spec:
+  restartPolicy: Never
+  containers:
+    - name: curl
+      image: curlimages/curl:8.11.1
+      command: ["sh", "-c"]
+      args:
+        - |
+          while true; do
+            post=$(curl -s -m 2 -o /dev/null -w '%{http_code}' -XPOST "http://user-app/users?name=u$(date +%s)")
+            get=$(curl -s -m 2 -w ' %{http_code}' http://user-app/users)
+            echo "$(date +%T) POST $post | GET $get"
+            sleep 0.5
+          done

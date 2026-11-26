@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        mode: {{ .Values.appMode }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: APP_MODE
+              value: {{ .Values.appMode | quote }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.dbSecret }}
+          ports:
+            - containerPort: 3000
+          lifecycle:
+            # 종료 시작과 Service endpoint 제거는 동시에 일어난다
+            # 잠깐 기다려서 endpoint 에서 빠진 뒤에 SIGTERM 을 받게 한다 (안 하면 종료 중 pod 로 가는 요청이 실패)
+            preStop:
+              exec:
+                command: ["sleep", "3"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 3

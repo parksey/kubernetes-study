@@ -1,0 +1,71 @@
+# 실습용 postgres (데이터는 emptyDir → pod 가 지워지면 사라진다)
+# terraform 실습(labs/terraform)에서는 이 파일 대신 terraform 으로 같은 리소스를 만든다
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: db-lab
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-credentials
+  namespace: db-lab
+stringData:
+  PGHOST: postgres
+  PGDATABASE: app
+  PGUSER: app
+  PGPASSWORD: app-password
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: db-lab
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_DB
+              value: app
+            - name: POSTGRES_USER
+              value: app
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: PGPASSWORD
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "app"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: db-lab
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432

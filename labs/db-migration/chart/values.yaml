@@ -1,0 +1,19 @@
+replicaCount: 3
+
+image:
+  repository: user-app
+  tag: "1.0.0"
+  # minikube image build 로 만든 로컬 이미지를 쓴다
+  pullPolicy: Never
+
+# 앱 동작 버전 (v1 / v2 / v3) → src/server.js 참고
+appMode: v1
+
+migration:
+  # flyway 가 적용할 마지막 스키마 버전 (migrations/V{n}__*.sql)
+  # 실제 서비스에서는 target 없이 "새 이미지에 들어 있는 마이그레이션 전부"를 적용한다
+  target: "1"
+  image: flyway/flyway:10.17.0
+
+# postgres 접속 정보가 들어 있는 Secret (postgres.yaml 또는 terraform 이 만든다)
+dbSecret: postgres-credentials

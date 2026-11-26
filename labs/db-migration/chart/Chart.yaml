@@ -1,0 +1,6 @@
+apiVersion: v2
+name: user-app
+description: DB 스키마 변경(expand-contract)과 배포/롤백 실습용 chart
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
