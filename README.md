@@ -27,3 +27,9 @@
 ## 최종 구성
 
 ![MSA k8s 아키텍처](docs/images/k8s-msa-architecture.svg)
+
+## Next TODO
+
+- [ ] DB 마이그레이션 : 버저닝, expand-contract, helm 훅 + flyway, 롤백이 안 되는 지점
+- [ ] Terraform (IaC) : state, plan/apply, drift, replace, prevent_destroy, workspace, import
+- [ ] Strangler Fig 전환 : 레거시/신규 병행 운영, Istio로 경로·비율 분기, mirror로 shadow 트래픽, 데이터 정합성 검증, 롤백 계획
